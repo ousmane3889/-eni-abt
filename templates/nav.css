@@ -1,0 +1,29 @@
+nav{
+    font-size: 18px;
+    background:gray;
+    justify-content: center;
+    
+}
+nav ul{
+    list-style: none;
+    display: flex;
+    justify-content: space-around;
+    color: #d7d8d8;
+}
+nav ul li { 
+   cursor: pointer;
+   padding: 18px;
+   flex: auto;
+   text-align: center;
+  
+  
+}
+nav ul li a{
+    text-decoration: none;
+    color:black
+}
+nav ul li:hover{
+    background-color:white;
+    color: gray;
+    
+}

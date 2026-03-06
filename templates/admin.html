@@ -1,0 +1,1004 @@
+<!-- templates/admin.html -->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ENI - Administration de la base de connaissances</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .admin-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 2rem;
+        }
+        
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        
+        .admin-section-nav {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 0;
+        }
+        .section-btn {
+            padding: 0.9rem 1.5rem;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            color: #6b7280;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+            transition: color 0.2s, border-color 0.2s;
+        }
+        .section-btn:hover { color: #374151; }
+        .section-btn.active {
+            color: #3b82f6;
+            border-bottom-color: #3b82f6;
+        }
+        .admin-section { display: none; }
+        .admin-section.active { display: block; }
+        .admin-tabs {
+            display: flex;
+            gap: 1rem;
+            border-bottom: 2px solid #e5e7eb;
+            margin-bottom: 2rem;
+        }
+        
+        .tab-button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-weight: 500;
+            color: #6b7280;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+        }
+        
+        .tab-button.active {
+            color: #3b82f6;
+            border-bottom-color: #3b82f6;
+        }
+        
+        .tab-panel {
+            display: none;
+        }
+        
+        .tab-panel.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #374151;
+        }
+        
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+        }
+        
+        .form-group textarea {
+            min-height: 150px;
+            font-family: monospace;
+        }
+        
+        .file-upload-area {
+            border: 2px dashed #d1d5db;
+            border-radius: 0.5rem;
+            padding: 2rem;
+            text-align: center;
+            background: #f9fafb;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .file-upload-area:hover {
+            border-color: #3b82f6;
+            background: #eff6ff;
+        }
+        
+        .file-upload-area.dragover {
+            border-color: #10b981;
+            background: #d1fae5;
+        }
+        
+        .file-list {
+            margin-top: 1rem;
+        }
+        
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            background: #f3f4f6;
+            border-radius: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .file-item .file-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .file-item .file-icon {
+            font-size: 1.5rem;
+        }
+        
+        .file-item .file-name {
+            font-weight: 500;
+        }
+        
+        .file-item .file-size {
+            color: #6b7280;
+            font-size: 0.875rem;
+        }
+        
+        .file-item .file-remove {
+            color: #ef4444;
+            cursor: pointer;
+            padding: 0.25rem 0.5rem;
+        }
+        
+        .document-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .document-card .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        
+        .document-card .title {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .document-card .category {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: #e5e7eb;
+            border-radius: 1rem;
+            font-size: 0.875rem;
+        }
+        
+        .document-card .content-preview {
+            color: #4b5563;
+            margin: 0.5rem 0;
+            max-height: 100px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .document-card .content-preview::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 40px;
+            background: linear-gradient(transparent, white);
+        }
+        
+        .document-card .actions {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: flex-start;
+        }
+        
+        .button {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s;
+        }
+        
+        .button-primary {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .button-primary:hover {
+            background: #2563eb;
+        }
+        
+        .button-secondary {
+            background: #e5e7eb;
+            color: #374151;
+        }
+        
+        .button-secondary:hover {
+            background: #d1d5db;
+        }
+        
+        .button-success {
+            background: #10b981;
+            color: white;
+        }
+        
+        .button-success:hover {
+            background: #059669;
+        }
+        
+        .button-danger {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .button-danger:hover {
+            background: #dc2626;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .stat-card .value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #3b82f6;
+        }
+        
+        .stat-card .label {
+            color: #6b7280;
+            margin-top: 0.5rem;
+        }
+        
+        .training-progress {
+            display: none;
+            margin-top: 1rem;
+            padding: 1rem;
+            background: #f3f4f6;
+            border-radius: 0.5rem;
+        }
+        
+        .training-progress.active {
+            display: block;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 0.5rem 0;
+        }
+        
+        .progress-bar-fill {
+            height: 100%;
+            background: #10b981;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        
+        .log-output {
+            background: #1f2937;
+            color: #e5e7eb;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-family: monospace;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            background: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: none;
+            animation: slideIn 0.3s ease-out;
+            z-index: 1000;
+        }
+        
+        .toast.success { background: #10b981; color: white; }
+        .toast.error { background: #ef4444; color: white; }
+        .toast.info { background: #3b82f6; color: white; }
+
+        .users-filters { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; align-items: center; }
+        .users-search-input { flex: 1; min-width: 200px; padding: 0.75rem; border: 1px solid #d1d5db; border-radius: 0.5rem; }
+        .users-table-wrap { overflow-x: auto; }
+        .users-table { width: 100%; border-collapse: collapse; }
+        .users-table th, .users-table td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #e5e7eb; }
+        .sources-table { width: 100%; border-collapse: collapse; table-layout: fixed; min-width: 1300px; }
+        .sources-table th, .sources-table td { padding: 0.6rem 0.75rem; text-align: left; border: 1px solid #e5e7eb; vertical-align: top; word-wrap: break-word; overflow-wrap: break-word; box-sizing: border-box; }
+        .sources-table th:nth-child(1), .sources-table td:nth-child(1) { width: 170px; }
+        .sources-table th:nth-child(2), .sources-table td:nth-child(2) { width: 320px; word-break: break-all; }
+        .sources-table th:nth-child(3), .sources-table td:nth-child(3) { width: 95px; }
+        .sources-table th:nth-child(4), .sources-table td:nth-child(4) { width: 95px; }
+        .sources-table th:nth-child(5), .sources-table td:nth-child(5) { width: 150px; }
+        .sources-table th:nth-child(6), .sources-table td:nth-child(6) { width: 60px; }
+        .sources-table th:nth-child(7), .sources-table td:nth-child(7) { width: 90px; }
+        .sources-table th:nth-child(8), .sources-table td:nth-child(8) { width: 130px; }
+        .users-meta { margin-top: 0.5rem; color: #6b7280; font-size: 0.9rem; }
+        .login-history-section { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #e5e7eb; }
+        .login-history-section h3 { font-size: 1.1rem; margin-bottom: 1rem; }
+        .login-history-filters { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; align-items: center; }
+        .login-history-filters input { padding: 0.5rem 0.75rem; border: 1px solid #d1d5db; border-radius: 0.5rem; min-width: 180px; }
+        .login-history-table { overflow-x: auto; max-height: 320px; overflow-y: auto; }
+        .login-history-table table { width: 100%; border-collapse: collapse; }
+        .login-history-table th, .login-history-table td { padding: 0.5rem 0.75rem; text-align: left; border-bottom: 1px solid #e5e7eb; font-size: 0.9rem; }
+        .user-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; }
+        .user-modal.show { display: flex; }
+        .user-modal-content { background: var(--surface-2, #fff); padding: 1.5rem; border-radius: 12px; max-width: 480px; width: 90%; max-height: 90vh; overflow-y: auto; border: 1px solid var(--border, #e5e7eb); }
+        .form-row { display: flex; gap: 1rem; }
+        .form-row .form-group { flex: 1; }
+        .user-modal-actions { display: flex; gap: 0.5rem; margin-top: 1rem; }
+        .btn-activate, .btn-deactivate, .btn-delete { padding: 0.35rem 0.75rem; font-size: 0.85rem; }
+        .btn-delete { background: #dc2626 !important; }
+        .btn-delete:hover { background: #b91c1c !important; }
+        .login-ok { color: #10b981; font-weight: 500; }
+        .login-fail { color: #ef4444; font-weight: 500; }
+        .login-history-meta { margin-top: 0.5rem; font-size: 0.85rem; color: var(--muted, #6b7280); }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Dark theme aligned with templates/index.html */
+        :root {
+            --bg: #0f1115;
+            --surface: #161a22;
+            --surface-2: #1b202b;
+            --surface-3: #121622;
+            --border: #2b3140;
+            --text: #e6e6e6;
+            --muted: #aab2c4;
+            --primary: #2e5ee5;
+            --primary-soft: #223a75;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .navbar,
+        .nav-container {
+            background: var(--surface-3) !important;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0.85rem 1.25rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            position: relative;
+            padding: 0.35rem 0.5rem;
+            border-radius: 10px;
+            transition: background 0.2s ease;
+        }
+
+        .user-menu:hover {
+            background: var(--surface-2);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .user-name {
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            margin-top: 0.5rem;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            min-width: 200px;
+            padding: 0.5rem 0;
+            display: none;
+            z-index: 1000;
+        }
+
+        .dropdown-menu.show {
+            display: block;
+        }
+
+        .dropdown-item {
+            padding: 0.75rem 1rem;
+            color: var(--text);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: background 0.2s;
+            cursor: pointer;
+            border: none;
+            background: none;
+            width: 100%;
+            font-size: 1rem;
+            text-align: left;
+        }
+
+        .dropdown-item:hover {
+            background: var(--surface-3);
+            color: #fff;
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 0.5rem 0;
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            gap: 0.6rem;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-links a {
+            color: var(--text) !important;
+            text-decoration: none;
+            padding: 0.5rem 0.9rem;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            font-weight: 600;
+            letter-spacing: 0.2px;
+            transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+        }
+
+        .nav-links a:hover {
+            background: var(--surface-2);
+            border-color: var(--border);
+            color: #fff !important;
+        }
+
+        .nav-links a:focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+
+        .nav-links a.active {
+            color: #fff !important;
+            background: var(--primary-soft);
+            border-radius: 8px;
+            padding: 0.35rem 0.6rem;
+        }
+
+        .admin-container {
+            background: transparent;
+        }
+
+        .admin-header h1,
+        .form-group label,
+        .document-card .title,
+        .stat-card .value {
+            color: var(--text);
+        }
+
+        .admin-section-nav {
+            border-bottom-color: var(--border);
+        }
+        .section-btn {
+            color: var(--muted);
+        }
+        .section-btn:hover { color: var(--text); }
+        .section-btn.active {
+            color: #fff;
+            border-bottom-color: var(--primary);
+        }
+        .admin-tabs {
+            border-bottom-color: var(--border);
+        }
+
+        .tab-button {
+            color: var(--muted);
+        }
+
+        .tab-button.active {
+            color: #fff;
+            border-bottom-color: var(--primary);
+        }
+
+        .tab-panel.active {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select,
+        #search-docs,
+        #filter-category {
+            background: var(--surface-2) !important;
+            color: var(--text) !important;
+            border: 1px solid var(--border) !important;
+        }
+
+        .form-group input::placeholder,
+        .form-group textarea::placeholder,
+        #search-docs::placeholder {
+            color: var(--muted);
+        }
+
+        .file-upload-area {
+            border-color: var(--border);
+            background: var(--surface-2);
+            color: var(--text);
+        }
+
+        .file-upload-area:hover {
+            border-color: var(--primary);
+            background: #1e2a44;
+        }
+
+        .file-upload-area.dragover {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.15);
+        }
+
+        .file-item,
+        .document-card,
+        .stat-card,
+        #tab-train > div {
+            background: var(--surface-2) !important;
+            border: 1px solid var(--border);
+            color: var(--text);
+            box-shadow: none;
+        }
+
+        .document-card .category {
+            background: #243047;
+            color: #d7e3ff;
+        }
+
+        .document-card .content-preview,
+        .stat-card .label,
+        .file-item .file-size,
+        #tab-train p {
+            color: var(--muted) !important;
+        }
+
+        .document-card .content-preview::after {
+            background: linear-gradient(transparent, var(--surface-2));
+        }
+
+        .users-search-input, .login-history-filters input,
+        .login-history-filters select {
+            background: var(--surface-2) !important;
+            color: var(--text) !important;
+            border: 1px solid var(--border) !important;
+        }
+
+        .users-table th, .users-table td,
+        .login-history-table th, .login-history-table td,
+        .sources-table th, .sources-table td {
+            border-bottom-color: var(--border);
+        }
+        .sources-table th, .sources-table td {
+            border-color: var(--border);
+        }
+
+        .login-history-section {
+            border-top-color: var(--border);
+        }
+
+        .button-primary {
+            background: var(--primary);
+        }
+
+        .button-primary:hover {
+            background: #3f6ff0;
+        }
+
+        .button-secondary {
+            background: #273043;
+            color: var(--text);
+        }
+
+        .button-secondary:hover {
+            background: #313b53;
+        }
+
+        .button-success {
+            background: var(--success);
+        }
+
+        .button-danger {
+            background: var(--danger);
+        }
+
+        .training-progress {
+            background: #141925;
+            border: 1px solid var(--border);
+        }
+
+        .progress-bar {
+            background: #263047;
+        }
+
+        .log-output {
+            background: #0f1115;
+            border: 1px solid var(--border);
+            color: #dbe6ff;
+        }
+
+        .toast {
+            background: var(--surface-2);
+            color: var(--text);
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <ul class="nav-links">
+                <li><a href="/">Accueil</a></li>
+                <li><a href="/chat">Chat</a></li>
+            </ul>
+            <div class="user-menu" onclick="toggleAdminUserDropdown(event)" id="adminUserMenuWrap">
+                <div class="user-avatar" id="adminUserAvatar">?</div>
+                <span class="user-name" id="adminUserName">Chargement...</span>
+                <div class="dropdown-menu" id="adminUserDropdown">
+                    <button type="button" class="dropdown-item" onclick="doAdminLogout()">🚪 Déconnexion</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="admin-container">
+        <!-- Navigation principale : choix de section -->
+        <div class="admin-section-nav">
+            <button class="section-btn active" id="section-btn-kb" onclick="showSection('kb', this)">📚 Base de connaissances</button>
+            <button class="section-btn" id="section-btn-users" onclick="showSection('users', this)">👥 Gestion des utilisateurs</button>
+        </div>
+        
+        <!-- Section: Base de connaissances -->
+        <div id="section-kb" class="admin-section active">
+            <div class="admin-header">
+                <h1>Administration de la base de connaissances</h1>
+                <div>
+                    <button class="button button-secondary" onclick="refreshAll()">🔄 Rafraîchir</button>
+                </div>
+            </div>
+            <div class="stats-grid stats-kb">
+                <div class="stat-card"><div class="value" id="stat-documents">0</div><div class="label">Documents</div></div>
+                <div class="stat-card"><div class="value" id="stat-chunks">0</div><div class="label">Segments</div></div>
+                <div class="stat-card"><div class="value" id="last-update">-</div><div class="label">Dernière mise à jour</div></div>
+                <div class="stat-card"><div class="value" id="stat-backend">-</div><div class="label">Backend index</div></div>
+            </div>
+            <div class="admin-tabs">
+                <button class="tab-button active" onclick="showTab('text', this)">✏️ Ajouter texte</button>
+                <button class="tab-button" onclick="showTab('files', this)">📁 Upload fichiers</button>
+                <button class="tab-button" onclick="showTab('manage', this)">📋 Gérer documents</button>
+                <button class="tab-button" onclick="showTab('train', this)">⚙️ Entraînement</button>
+                <button class="tab-button" onclick="showTab('sources', this)">📚 Sources</button>
+            </div>
+        
+        <!-- Panel: Ajouter texte -->
+        <div id="tab-text" class="tab-panel active">
+            <div class="form-group">
+                <label for="doc-title">Titre du document</label>
+                <input type="text" id="doc-title" placeholder="Ex: Guide d'inscription 2025">
+            </div>
+            
+            <div class="form-group">
+                <label for="doc-category">Catégorie</label>
+                <select id="doc-category">
+                    <option value="admission">Admission / Inscription</option>
+                    <option value="formation">Formations</option>
+                    <option value="scolarite">Scolarité</option>
+                    <option value="finance">Frais / Bourses</option>
+                    <option value="vie_etudiante">Vie étudiante</option>
+                    <option value="administration">Administration</option>
+                    <option value="faq">FAQ</option>
+                    <option value="autre">Autre</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="doc-source">Source (URL, département, etc.)</label>
+                <input type="text" id="doc-source" placeholder="Ex: https://eni.edu/guide-inscription">
+            </div>
+            <div class="form-group">
+                <label for="doc-author">Auteur / service responsable</label>
+                <input type="text" id="doc-author" placeholder="Ex: Direction de la scolarité">
+            </div>
+            <div class="form-group">
+                <label for="doc-keywords">Mots-clés (séparés par des virgules)</label>
+                <input type="text" id="doc-keywords" placeholder="Ex: inscription, bourse, calendrier">
+            </div>
+            <div class="form-group">
+                <label for="doc-content">Contenu</label>
+                <textarea id="doc-content" placeholder="Collez ou écrivez le contenu ici..."></textarea>
+            </div>
+            
+            <div style="display: flex; gap: 1rem;">
+                <button class="button button-primary" onclick="addTextDocument()">
+                    💾 Ajouter à la base
+                </button>
+                <button class="button button-secondary" onclick="clearTextForm()">
+                    🧹 Effacer
+                </button>
+            </div>
+        </div>
+        
+        <!-- Panel: Upload fichiers -->
+        <div id="tab-files" class="tab-panel">
+            <div class="form-group">
+                <label for="file-category">Catégorie par défaut</label>
+                <select id="file-category">
+                    <option value="admission">Admission / Inscription</option>
+                    <option value="formation">Formations</option>
+                    <option value="scolarite">Scolarité</option>
+                    <option value="finance">Frais / Bourses</option>
+                    <option value="vie_etudiante">Vie étudiante</option>
+                    <option value="administration">Administration</option>
+                    <option value="faq">FAQ</option>
+                    <option value="autre">Autre</option>
+                </select>
+            </div>
+            
+            <div class="file-upload-area" id="drop-area" onclick="document.getElementById('file-input').click()">
+                <input type="file" id="file-input" multiple style="display: none;" 
+                       accept=".txt,.pdf,.docx,.md,.csv,.json,.html">
+                <div style="font-size: 3rem; margin-bottom: 1rem;">📄</div>
+                <p>Cliquez ou glissez-déposez vos fichiers ici</p>
+                <p style="color: #6b7280; font-size: 0.875rem;">TXT, PDF, DOCX, MD, CSV, JSON, HTML</p>
+            </div>
+            
+            <div id="file-list" class="file-list"></div>
+            
+            <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                <button class="button button-primary" onclick="uploadFiles()">
+                    ⬆️ Uploader les fichiers
+                </button>
+                <button class="button button-secondary" onclick="clearFileList()">
+                    🧹 Vider la liste
+                </button>
+            </div>
+        </div>
+        
+        <!-- Panel: Gérer documents -->
+        <div id="tab-manage" class="tab-panel">
+            <div style="display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap;">
+                <input type="text" id="search-docs" placeholder="🔍 Rechercher..." 
+                       style="flex: 1; min-width: 150px; padding: 0.75rem; border: 1px solid #d1d5db; border-radius: 0.5rem;">
+                <select id="filter-category" style="padding: 0.75rem; border: 1px solid #d1d5db; border-radius: 0.5rem;">
+                    <option value="">Toutes catégories</option>
+                    <option value="admission">Admission</option>
+                    <option value="formation">Formations</option>
+                    <option value="scolarite">Scolarité</option>
+                    <option value="finance">Frais</option>
+                    <option value="faq">FAQ</option>
+                </select>
+                <button class="button button-secondary" onclick="loadDocuments()">🔄 Rafraîchir</button>
+            </div>
+            
+            <div id="documents-list"></div>
+        </div>
+        
+        <!-- Panel: Sources (liste avec métadonnées) -->
+        <div id="tab-sources" class="tab-panel">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+                <p style="color: #6b7280; margin: 0;">Toutes les sources de la base de connaissances avec leurs métadonnées.</p>
+                <button class="button button-secondary" onclick="loadSources()">🔄 Rafraîchir</button>
+            </div>
+            <div style="overflow-x: auto;">
+                <table class="doc-table sources-table" id="sources-table">
+                    <thead>
+                        <tr>
+                            <th>Titre</th>
+                            <th>Source (URL / département)</th>
+                            <th>Date pub.</th>
+                            <th>Date maj.</th>
+                            <th>Auteur / service</th>
+                            <th>Format</th>
+                            <th>Catégorie</th>
+                            <th>Mots-clés</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sources-tbody"></tbody>
+                </table>
+            </div>
+            <p id="sources-meta" class="users-meta" style="margin-top: 1rem;"></p>
+        </div>
+        
+        <!-- Panel: Entraînement -->
+        <div id="tab-train" class="tab-panel">
+            <div style="background: white; border-radius: 0.5rem; padding: 2rem; text-align: center;">
+                <div style="font-size: 4rem; margin-bottom: 1rem;">🤖</div>
+                <h2>Entraînement de la base de connaissances</h2>
+                <p style="color: #6b7280; margin-bottom: 2rem;">
+                    Cette action va traiter tous les documents et créer/mettre à jour l'index FAISS
+                </p>
+                
+                <div style="display: flex; gap: 1rem; justify-content: center;">
+                    <button class="button button-success" onclick="startTraining()">
+                        🚀 Lancer l'entraînement
+                    </button>
+                    <button class="button button-secondary" onclick="previewTraining()">
+                        👁️ Aperçu des changements
+                    </button>
+                    <button id="stop-training-btn" class="button button-danger" onclick="stopTraining()" disabled>
+                        ⏹️ Stop
+                    </button>
+                </div>
+                
+                <!-- Progression -->
+                <div id="training-progress" class="training-progress">
+                    <h3>Progression de l'entraînement</h3>
+                    <div class="progress-bar">
+                        <div id="progress-fill" class="progress-bar-fill"></div>
+                    </div>
+                    <p id="progress-status">Initialisation...</p>
+                    <p id="runtime-debug" style="margin-top:6px; color:#9aa5bf; font-size:0.85rem;"></p>
+                    <div id="log-output" class="log-output"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Fin section Base de connaissances -->
+        </div>
+        
+        <!-- Section: Gestion des utilisateurs -->
+        <div id="section-users" class="admin-section">
+            <div class="admin-header">
+                <h1>Gestion des utilisateurs</h1>
+                <div>
+                    <button class="button button-secondary" onclick="loadUsers(); loadLoginHistory(); loadUserStats(); showToast('Données rafraîchies', 'success');">🔄 Rafraîchir</button>
+                </div>
+            </div>
+            <div class="stats-grid stats-users">
+                <div class="stat-card"><div class="value" id="stat-users-total">0</div><div class="label">Utilisateurs</div></div>
+                <div class="stat-card"><div class="value" id="stat-users-active">0</div><div class="label">Connectés</div></div>
+                <div class="stat-card"><div class="value" id="stat-users-new">0</div><div class="label">Nouveaux (30j)</div></div>
+                <div class="stat-card"><div class="value" id="stat-logins-today">0</div><div class="label">Connexions aujourd'hui</div></div>
+            </div>
+            <div id="tab-users" class="users-content">
+            <p id="users-auth-warn" style="color:#b45309; display:none;">Connectez-vous en tant qu'administrateur pour gérer les utilisateurs.</p>
+            <div id="users-panel" style="display:none;">
+                <div class="users-filters">
+                    <input type="text" id="users-search" placeholder="Rechercher (nom, email, prénom...)" class="users-search-input">
+                    <select id="users-role">
+                        <option value="">Tous les rôles</option>
+                        <option value="admin">admin</option>
+                        <option value="moderator">moderator</option>
+                        <option value="student">student</option>
+                        <option value="user">user</option>
+                    </select>
+                    <select id="users-status">
+                        <option value="">Tous les statuts</option>
+                        <option value="connected">Connectés</option>
+                        <option value="disconnected">Déconnectés</option>
+                    </select>
+                    <button class="button button-primary" onclick="loadUsers()">Filtrer</button>
+                    <button class="button button-secondary" onclick="loadUsers(); loadLoginHistory(); showToast('Liste rafraîchie', 'success');">🔄 Rafraîchir</button>
+                    <button class="button button-secondary" onclick="showCreateUserModal()">+ Créer utilisateur</button>
+                </div>
+                <div id="users-table-wrap" class="users-table-wrap">
+                    <table class="doc-table users-table" id="users-table">
+                        <thead><tr><th>Id</th><th>Utilisateur</th><th>Email</th><th>Rôle</th><th>Connexion</th><th>Dernière connexion</th><th>Actions</th></tr></thead>
+                        <tbody id="users-tbody"></tbody>
+                    </table>
+                </div>
+                <p id="users-meta" class="users-meta"></p>
+                <div class="login-history-section">
+                    <h3>Historique des connexions</h3>
+                    <div class="login-history-filters">
+                        <input type="text" id="login-history-search" placeholder="Filtrer par identifiant...">
+                        <select id="login-history-success">
+                            <option value="">Tous les résultats</option>
+                            <option value="true">Connexions réussies</option>
+                            <option value="false">Échecs</option>
+                        </select>
+                        <button class="button button-secondary" onclick="loadLoginHistory()">Rafraîchir</button>
+                    </div>
+                    <div id="login-history-wrap" class="login-history-table"></div>
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal création / édition utilisateur -->
+    <div id="user-modal" class="user-modal" onclick="if(event.target===this) closeUserModal()">
+        <div class="user-modal-content">
+            <h3 id="user-modal-title">Créer un utilisateur</h3>
+            <div class="form-group"><label>Nom d'utilisateur *</label><input type="text" id="um-username" placeholder="Identifiant unique"></div>
+            <div class="form-group"><label>Email *</label><input type="email" id="um-email" placeholder="email@exemple.com"></div>
+            <div class="form-group" id="um-pwd-wrap"><label>Mot de passe *</label><input type="password" id="um-password" placeholder="Minimum 8 caractères"></div>
+            <div class="form-group"><label>Rôle</label><select id="um-role"><option value="user">user</option><option value="student">student</option><option value="moderator">moderator</option><option value="admin">admin</option></select></div>
+            <div class="form-row">
+                <div class="form-group"><label>Prénom</label><input type="text" id="um-first_name" placeholder="Prénom"></div>
+                <div class="form-group"><label>Nom</label><input type="text" id="um-last_name" placeholder="Nom"></div>
+            </div>
+            <div class="form-group"><label>Numéro étudiant</label><input type="text" id="um-student_number" placeholder="Optionnel"></div>
+            <div class="form-group"><label>Programme</label><input type="text" id="um-programme" placeholder="Optionnel"></div>
+            <div class="form-group"><label><input type="checkbox" id="um-is_active" checked> Compte actif</label></div>
+            <div class="user-modal-actions">
+                <button class="button button-primary" onclick="saveUserModal()">Enregistrer</button>
+                <button class="button button-secondary" onclick="closeUserModal()">Annuler</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Toast notification -->
+    <div id="toast" class="toast"></div>
+    
+    <script src="{{ url_for('static', filename='auth.js') }}"></script>
+    <script src="{{ url_for('static', filename='admin.js') }}"></script>
+</body>
+</html>
+

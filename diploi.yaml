@@ -1,0 +1,75 @@
+# diploi.yaml - Configuration Flask
+apiVersion: diploi/v1
+kind: Stack
+
+name: eni-assistant-flask
+version: 1.0.0
+
+services:
+  web:
+    # FORCER Python explicitement
+    image: python:3.9-slim
+    
+    # Commande de démarrage (Waitress via app.py)
+    command: >
+      sh -c "
+      pip install --no-cache-dir -r requirements.txt &&
+      python app.py
+      "
+    
+    # Port exposé
+    port: 8080
+    public: true
+    
+    # Health check
+    healthCheck:
+      path: /api/config
+      initialDelay: 10s
+    
+    # Ressources
+    resources:
+      memory: 512Mi
+      cpu: 500m
+    
+    # Inclure tous les fichiers Python/Flask
+    includes:
+      - "**/*.py"
+      - requirements.txt
+      - templates/
+      - static/
+      - knowledge_base/
+      - migrations/
+      - database/
+
+# Variables d'environnement
+env:
+  - name: FLASK_ENV
+    value: production
+  - name: USE_WSGI
+    value: "1"
+  - name: FLASK_SSL
+    value: "0"
+  - name: FLASK_DEBUG
+    value: "0"
+  - name: PORT
+    value: "8080"
+  - name: PYTHONUNBUFFERED
+    value: "1"
+  - name: API_KEY
+    secret: true
+  - name: ADMIN_TOKEN
+    secret: true
+  - name: SECRET_KEY
+    secret: true
+  - name: MYSQL_HOST
+    value: "localhost"
+  - name: MYSQL_PORT
+    value: "3306"
+  - name: MYSQL_USER
+    secret: true
+  - name: MYSQL_PASSWORD
+    secret: true
+  - name: MYSQL_DATABASE
+    value: "eni_auth"
+  - name: OPENAI_API_KEY
+    secret: true

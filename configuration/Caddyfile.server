@@ -1,0 +1,11 @@
+# Caddyfile production - Utilise APP_DOMAIN et LETSENCRYPT_EMAIL du .env
+# Aucune modification necessaire ici si .env est correct.
+
+{
+	email {$LETSENCRYPT_EMAIL}
+}
+
+{$APP_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy app:5000
+}

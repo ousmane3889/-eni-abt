@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QR code – Expo ENI-ABT</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 360px;
+      margin: 2rem auto;
+      padding: 1rem;
+      text-align: center;
+      background: #161a22;
+      color: #e6e6e6;
+    }
+    h1 { font-size: 1.25rem; margin-bottom: 0.5rem; }
+    p { font-size: 0.9rem; color: #aab2c4; margin-bottom: 1rem; }
+    input {
+      width: 100%;
+      padding: 0.75rem;
+      font-size: 1rem;
+      border: 1px solid #2b3140;
+      border-radius: 8px;
+      background: #1b202b;
+      color: #e6e6e6;
+      margin-bottom: 1rem;
+    }
+    img { display: block; margin: 0 auto 1rem; border-radius: 12px; }
+    .url { font-size: 0.85rem; word-break: break-all; color: #2e5ee5; margin-top: 0.5rem; }
+  </style>
+</head>
+<body>
+  <h1>Expo Go – ENI-ABT SmartGuide</h1>
+  <p>Indiquez l’IP de votre PC, puis scannez le QR code avec Expo Go. L’IP est enregistrée et le QR se met à jour automatiquement.</p>
+  <input type="text" id="ip" placeholder="192.168.1.8" autocomplete="off">
+  <div id="qr"></div>
+  <div class="url" id="url"></div>
+
+  <script>
+    const port = '8081';
+    const STORAGE_KEY = 'expo_qr_ip';
+    const defaultIp = '192.168.1.8';
+
+    function getInitialIp() {
+      const params = new URLSearchParams(window.location.search);
+      const fromUrl = params.get('ip') && params.get('ip').trim();
+      if (fromUrl) return fromUrl.trim();
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved && saved.trim()) return saved.trim();
+      } catch (_) {}
+      return defaultIp;
+    }
+
+    function update() {
+      const ip = (document.getElementById('ip').value || defaultIp).trim();
+      try { localStorage.setItem(STORAGE_KEY, ip); } catch (_) {}
+      const expUrl = 'exp://' + ip + ':' + port;
+      document.getElementById('url').textContent = expUrl;
+      document.getElementById('qr').innerHTML = '<img src="https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=' + encodeURIComponent(expUrl) + '" alt="QR code">';
+    }
+
+    const input = document.getElementById('ip');
+    input.value = getInitialIp();
+    input.addEventListener('input', update);
+    input.addEventListener('change', update);
+    update();
+  </script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+{% extends "admin/base.html" %}
+{% block title %}Gestion des utilisateurs - Admin ENI{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='admin_pages.css') }}">
+{% endblock %}
+{% block content %}
+<nav class="admin-subnav">
+    <a href="{{ url_for('admin.admin_home') }}" class="back-link">← Retour à l'accueil admin</a>
+    <div class="admin-subnav-links">
+        <a href="{{ url_for('admin.admin_kb') }}">Base de connaissances</a>
+        <span class="admin-subnav-sep">|</span>
+        <span class="current">Gestion des utilisateurs</span>
+        <span class="admin-subnav-sep">|</span>
+        <a href="{{ url_for('admin.admin_analytics') }}">Analyse des performances</a>
+        <span class="admin-subnav-sep">|</span>
+        <a href="{{ url_for('admin.admin_improvements') }}">Améliorations continues</a>
+    </div>
+</nav>
+
+<div id="section-users" class="admin-section active">
+    <div class="admin-header">
+        <h1>Gestion des utilisateurs</h1>
+        <div>
+            <button class="button button-secondary" onclick="loadUsers(); loadLoginHistory(); loadUserStats(); showToast('Données rafraîchies', 'success');">🔄 Rafraîchir</button>
+        </div>
+    </div>
+    <div class="admin-page-section">
+    <div class="stats-grid stats-users">
+        <div class="stat-card"><div class="value" id="stat-users-total">0</div><div class="label">Utilisateurs</div></div>
+        <div class="stat-card"><div class="value" id="stat-users-active">0</div><div class="label">Connectés</div></div>
+        <div class="stat-card"><div class="value" id="stat-users-new">0</div><div class="label">Nouveaux (30j)</div></div>
+        <div class="stat-card"><div class="value" id="stat-logins-today">0</div><div class="label">Connexions aujourd'hui</div></div>
+    </div>
+
+    <div id="tab-users" class="users-content">
+        <p id="users-auth-warn" style="color: #b45309; display: none;">Connectez-vous en tant qu'administrateur pour gérer les utilisateurs.</p>
+        <div id="users-panel" style="display: none;">
+            <div class="users-filters">
+                <input type="text" id="users-search" placeholder="Rechercher (nom, email, prénom...)" class="users-search-input">
+                <select id="users-role">
+                    <option value="">Tous les rôles</option>
+                    <option value="admin">admin</option>
+                    <option value="moderator">moderator</option>
+                    <option value="student">student</option>
+                    <option value="user">user</option>
+                </select>
+                <select id="users-status">
+                    <option value="">Tous les statuts</option>
+                    <option value="connected">Connectés</option>
+                    <option value="disconnected">Déconnectés</option>
+                </select>
+                <button class="button button-primary" onclick="loadUsers()">Filtrer</button>
+                <button class="button button-secondary" onclick="loadUsers(); loadLoginHistory(); showToast('Liste rafraîchie', 'success');">🔄 Rafraîchir</button>
+                <button class="button button-secondary" onclick="showCreateUserModal()">+ Créer utilisateur</button>
+            </div>
+            <div id="users-table-wrap" class="users-table-wrap">
+                <table class="doc-table users-table" id="users-table">
+                    <thead>
+                        <tr>
+                            <th>Id</th>
+                            <th>Utilisateur</th>
+                            <th>Email</th>
+                            <th>Rôle</th>
+                            <th>Connexion</th>
+                            <th>Dernière connexion</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-tbody"></tbody>
+                </table>
+            </div>
+            <p id="users-meta" class="users-meta"></p>
+            <div class="login-history-section">
+                <h3>Historique des connexions</h3>
+                <div class="login-history-filters">
+                    <input type="text" id="login-history-search" placeholder="Filtrer par identifiant...">
+                    <select id="login-history-success">
+                        <option value="">Tous les résultats</option>
+                        <option value="true">Connexions réussies</option>
+                        <option value="false">Échecs</option>
+                    </select>
+                    <button class="button button-secondary" onclick="loadLoginHistory()">Rafraîchir</button>
+                </div>
+                <div id="login-history-wrap" class="login-history-table"></div>
+            </div>
+        </div>
+    </div>
+    </div>
+</div>
+
+<!-- Modal création / édition utilisateur -->
+<div id="user-modal" class="user-modal" onclick="if(event.target===this) closeUserModal()">
+    <div class="user-modal-content">
+        <h3 id="user-modal-title">Créer un utilisateur</h3>
+        <div class="form-group"><label>Nom d'utilisateur *</label><input type="text" id="um-username" placeholder="Identifiant unique"></div>
+        <div class="form-group"><label>Email *</label><input type="email" id="um-email" placeholder="email@exemple.com"></div>
+        <div class="form-group" id="um-pwd-wrap"><label>Mot de passe *</label><input type="password" id="um-password" placeholder="Minimum 8 caractères"></div>
+        <div class="form-group"><label>Rôle</label><select id="um-role"><option value="user">user</option><option value="student">student</option><option value="moderator">moderator</option><option value="admin">admin</option></select></div>
+        <div class="form-row">
+            <div class="form-group"><label>Prénom</label><input type="text" id="um-first_name" placeholder="Prénom"></div>
+            <div class="form-group"><label>Nom</label><input type="text" id="um-last_name" placeholder="Nom"></div>
+        </div>
+        <div class="form-group"><label>Numéro étudiant</label><input type="text" id="um-student_number" placeholder="Optionnel"></div>
+        <div class="form-group"><label>Programme</label><input type="text" id="um-programme" placeholder="Optionnel"></div>
+        <div class="form-group"><label><input type="checkbox" id="um-is_active" checked> Compte actif</label></div>
+        <div class="user-modal-actions">
+            <button class="button button-primary" onclick="saveUserModal()">Enregistrer</button>
+            <button class="button button-secondary" onclick="closeUserModal()">Annuler</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='admin.js') }}"></script>
+{% endblock %}

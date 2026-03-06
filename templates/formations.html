@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Formation continue - ENI-ABT</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='site-header.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="formations.css">
+    <link rel="stylesheet" href="nav.css">
+    <style>
+        body { background: var(--bg); color: var(--text); }
+        .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; background: var(--surface-3); border-bottom: 1px solid var(--border); }
+        .header nav ul li a { color: var(--text) !important; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <nav>
+            <ul>
+                <li><a href="accueil.html"><i class="fa-solid fa-house"></i> Accueil</a></li>
+                <li><a href="presentation.html"><i class="fa-solid fa-user-group"></i> Présentation</a></li>
+                <li><a href="formations.html"><i class="fa-solid fa-graduation-cap"></i> Formation</a></li>
+                <li><a href="/chat"><i class="fa-solid fa-robot"></i> Assistant formation continue</a></li>
+            </ul>
+        </nav>
+        <div id="siteGuestLinks" class="site-auth-right">
+            <a href="/login"><i class="fa-solid fa-right-to-bracket"></i> Connexion</a>
+            <a href="/register"><i class="fa-solid fa-user-plus"></i> Inscription</a>
+        </div>
+        <div id="siteUserWrap" class="site-user-wrap" style="display:none" onclick="toggleSiteUserDropdown(event)">
+            <div class="site-user-avatar" id="siteUserAvatar">?</div>
+            <span class="site-user-name" id="siteUserName">Utilisateur</span>
+            <div class="site-user-dropdown" id="siteUserDropdown">
+                <button type="button" id="formThemeBtn" onclick="toggleFormTheme(event)">&#9728;&#65039; Thème clair</button>
+                <button type="button" onclick="siteUserLogout()">&#128682; Déconnexion</button>
+            </div>
+        </div>
+    </header>
+    <div class="heading">
+        <h1>Nos formations</h1>
+    </div>
+    <section class="formations">
+        <div class="formation-container">
+            <!--GC-->
+            <figure class="card">
+                <div class="image">
+                    <img src="/images/gc.jpg" alt="">
+                </div>
+                <figcaption>
+                    <h3>
+                        Génie Civil
+                    </h3>
+                    <p>
+                        Une formation complète pour devenir expert
+                    </p>
+                    <button class="btn" onclick="tooggleInfo('civil')">En savoir plus</button>
+                    <div id="civil" class="info">
+                        <p>
+                            Le génie civil englobe la conception, la 
+                            construction et l'entretien d'infrastructures
+                            durables et d'envergure, incluant bâtiments, ponts,
+                            routes, et réseaux hydroliques.
+                        </p>
+                    </div>
+                </figcaption>
+            </figure>
+            <!--TOPO-->
+            <figure class="card">
+                <div class="image">
+                    <img src="/images/topo.jpg" alt="">
+                </div>
+                <figcaption>
+                    <h3>Géodésie/Topographie</h3>
+                    <p>
+                        Une formation complète pour devenir expert
+                    </p>
+                    <button class="btn" onclick="tooggleInfo('topo')">En savoir plus</button>
+                    <div id="topo" class="info">
+                        <p>
+                            La géodésie et la topographie sont des disciplines 
+                            qui servent à mesurer et représenter la surface de 
+                            la terre.
+                        </p>
+                    </div>
+                </figcaption>
+            </figure>
+            <!--GEOLM-->
+            <figure class="card">
+                <div class="image">
+                    <img src="/images/geolm.jpg" alt="">
+                </div>
+                <figcaption>
+                    <h3>Géologie et mine</h3>
+                    <p>
+                        Une formation complète pour devenir expert
+                    </p>
+                    <button class="btn" onclick="tooggleInfo('geolm')">En savoir plus</button>
+                    <div id="geolm" class="info">
+                        <p>
+                            La géologie et mine lient l'étude de la terre à 
+                            l'extraction des ressources, englobant la 
+                            prospection, l'évaluation des gisements et le 
+                            suivi de production.
+                        </p>
+                    </div>
+                </figcaption>
+            </figure>
+            <!--GME-->
+            <figure class="card">
+                <div class="image">
+                    <img src="/images/gme.jpg" alt="">
+                </div>
+                <figcaption>
+                    <h3>Génie Mécanique et Energie</h3>
+                    <p>
+                        Une formation complète pour devenir expert
+                    </p>
+                    <button class="btn" onclick="tooggleInfo('gme')">En savoir plus</button>
+                    <div id="gme" class="info">
+                        <p>
+                            Le génie mécanique et énergie est un domaine de 
+                            l'ingénierie qui consiste à concevoir, fabriquer
+                            et entretenir des machines tout en produisant
+                            et gérant l'énergie nécessaire à leur fonctionnement.
+                        </p>
+                    </div>
+                </figcaption>
+            </figure>
+            <!--GEEA-->
+            <figure class="card">
+                <div class="image">
+                    <img src="/images/geea.jpg" alt="">
+                </div>
+                <figcaption>
+                    <h3>Génie Electrique Electronique et Automatisme</h3>
+                    <p>
+                        Une formation complète pour devenir expert
+                    </p>
+                    <button class="btn" onclick="tooggleInfo('geea')">En savoir plus</button>
+                    <div id="geea" class="info">
+                        <p>
+                            Le génie électrique, électronique et automatisme
+                            est au domaine de l'ingénierie qui s'occupe de produire,
+                            contrôler et utiliser l'électricité ainsi que de concevoir 
+                            des systèmes électroniques et des machines automatiques.
+                        </p>
+                    </div>
+                </figcaption>
+            </figure>
+            <!--GIT-->
+            <figure class="card">
+                <div class="image">
+                    <img src="/images/git.jpg" alt="">
+                </div>
+                <figcaption>
+                    <h3>Génie Informatique et Télécommunication</h3>
+                    <p>
+                        Une formation complète pour devenir expert
+                    </p>
+                    <button class="btn" onclick="tooggleInfo('git')">En savoir plus</button>
+                    <div id="git" class="info">
+                        <p>
+                            Le génie informatique et télécommunication est un domaine
+                            de l'ingénierie qui s'occupe de la création des logiciels,
+                            la gestion des réseaux, des systèmes informatiques et 
+                            systèmes de communication.
+                        </p>
+                    </div>
+                </figcaption>
+            </figure>
+            <!--GBCE-->
+            <figure class="card">
+                <div class="image">
+                    <img src="/images/gbce.jpg" alt="">
+                </div>
+                <figcaption>
+                    <h3>Génie Biomédical Chimique et Environnemental</h3>
+                    <p>
+                        Une formation complète pour devenir expert 
+                    </p>
+                    <button class="btn" onclick="tooggleInfo('gbce')">En savoir plus</button>
+                    <div id="gbce" class="info">
+                        <p>
+                            Les génie biomédical, chimique et environnemental sont des
+                            disciplines technoloques appliquées qui fusionnent les 
+                            principes de l'ingénierie avec la biologie, la chimie et 
+                            les sciences de l'environnement pour améliorer la santé.
+                        </p>
+                    </div>
+                </figcaption>
+            </figure>
+        </div>
+    </section>
+    <script src="script.js"></script>
+    <script src="{{ url_for('static', filename='theme.js') }}"></script>
+    <script src="{{ url_for('static', filename='auth.js') }}"></script>
+    <script src="{{ url_for('static', filename='site-user.js') }}"></script>
+    <script>
+    function updateFormThemeLabel(){var b=document.getElementById('formThemeBtn');if(b&&window.eniTheme)b.textContent=window.eniTheme.get()==='dark'?'\u2600\uFE0F Thème clair':'\u{1F319} Thème sombre';}
+    function toggleFormTheme(e){if(e)e.stopPropagation();if(window.eniTheme)window.eniTheme.toggle();updateFormThemeLabel();}
+    document.addEventListener('DOMContentLoaded',function(){loadSiteUserBlock();updateFormThemeLabel();});
+    window.addEventListener('enithemechange',updateFormThemeLabel);
+    </script>
+</body>
+</html>

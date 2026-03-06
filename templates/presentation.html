@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Présentation ENI-ABT</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='site-header.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="presentation.css">
+    <link rel="stylesheet" href="nav.css">
+    <style>
+        /* Laisser l’image de fond (body::before dans presentation.css) visible */
+        body { background: transparent !important; color: var(--text); }
+        .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; background: var(--surface-3); border-bottom: 1px solid var(--border); }
+        .header nav ul li a { color: var(--text) !important; }
+        .presentation { color: var(--text); }
+        .presentation h1, .presentation h2, .presentation p, .presentation li { color: var(--text); }
+    </style>
+</head>
+<body>
+    <header class="header">
+    <nav>
+        <ul>
+            <li><a href="accueil.html"><i class="fa-solid fa-house"></i> Accueil</a></li>
+            <li><a href="presentation.html"><i class="fa-solid fa-user-group"></i> Présentation</a></li>
+            <li><a href="formations.html"><i class="fa-solid fa-graduation-cap"></i> Formation</a></li>
+            <li><a href="/chat"><i class="fa-solid fa-robot"></i> Assistant formation continue</a></li>
+        </ul>
+    </nav>
+    <div id="siteGuestLinks" class="site-auth-right">
+        <a href="/login"><i class="fa-solid fa-right-to-bracket"></i> Connexion</a>
+        <a href="/register"><i class="fa-solid fa-user-plus"></i> Inscription</a>
+    </div>
+    <div id="siteUserWrap" class="site-user-wrap" style="display:none" onclick="toggleSiteUserDropdown(event)">
+        <div class="site-user-avatar" id="siteUserAvatar">?</div>
+        <span class="site-user-name" id="siteUserName">Utilisateur</span>
+        <div class="site-user-dropdown" id="siteUserDropdown">
+            <button type="button" id="presThemeBtn" onclick="togglePresTheme(event)">&#9728;&#65039; Thème clair</button>
+            <button type="button" onclick="siteUserLogout()">&#128682; Déconnexion</button>
+        </div>
+    </div>
+    </header>
+    <section class="presentation">
+        <h1>Présentation de l’ENI-ABT</h1>
+        <p>
+        L’École Nationale d’Ingénieurs Abderhamane Baba Touré (ENI-ABT)<br> forme des cadres
+        hautement qualifiés dans les domaines scientifiques et<br> technologiques.<br>
+        Découvrez notre histoire, nos valeurs et notre mission .
+        </p>
+        <h2>Histoire</h2>
+        <p>
+           Créée le 14 avril 1939 l’Ecole nationale d’Ingénieurs – Abderhamane<br> Baba Touré (ENI-ABT) 
+           a subit plusieurs mutations allant de l’Ecole des <br>Travaux Publics formant
+           des dessinateurs jusqu’à la formation des ingénieurs<br> de conception dans
+           plusieurs domaines.<br> 
+           Elle commença comme l’Ecole des Travaux Publics (ETP) de l’A.O.P destinée <br>à former
+           des adjoints techniques en Travaux Publics. <br>La première réforme de l’enseignement 
+           érigea l’ETP en Ecole Nationale d’Ingénieurs (ENI) <br>en 1962, en Septembre 1973
+           le recrutement à l’ENI fut conditionné au Baccalauréat et<br> au Brevet de 
+           technicien 2, pour la formation des ingénieurs des sciences appliquées <br>en industrie, 
+           génie civil, géologie et mine, topographie, <br>géodesie, 
+           informatique et télécommunication. <br>
+           L’ÉNI, à l’instar des autres grandes écoles (IPR/IFRA, ENSUP), a été directement 
+           rattachée à <br>la Direction Nationale de l’Enseignement Supérieur et de la Recherche 
+           Scientifique (DNESRS)<br>suivantl ’Ordonnance N° 02-054/P-RM du 04 juin 2002.<br> 
+           Elle a alors été régie dans son organisation et son fonctionnement par le décret <br>
+           N° 96-378/P-RM du 31 décembre 1996.<br>
+           En juin 2006 l’ENI fut baptisée au nom de son premier Directeur Malien <br>
+           Abderhamane Baba Touré (ENI – ABT).
+        </p>
+        <h2>Valeurs</h2>
+        <p>
+            Former des ingénieurs compétents capables de répondre aux besoins technologiques et<br>
+            industrielles du pays.
+        </p>
+        <h2>Missions</h2>
+        <ul>
+            <li>Excellence académique</li>
+            <li>Innovation</li>
+            <li>Discipline et rigueur</li>
+            <li>Responsabilité sociale</li>
+        </ul>
+    </section>
+<script src="{{ url_for('static', filename='theme.js') }}"></script>
+<script src="{{ url_for('static', filename='auth.js') }}"></script>
+<script src="{{ url_for('static', filename='site-user.js') }}"></script>
+<script>
+function updatePresThemeLabel(){var b=document.getElementById('presThemeBtn');if(b&&window.eniTheme)b.textContent=window.eniTheme.get()==='dark'?'\u2600\uFE0F Thème clair':'\u{1F319} Thème sombre';}
+function togglePresTheme(e){if(e)e.stopPropagation();if(window.eniTheme)window.eniTheme.toggle();updatePresThemeLabel();}
+document.addEventListener('DOMContentLoaded',function(){loadSiteUserBlock();updatePresThemeLabel();});
+window.addEventListener('enithemechange',updatePresThemeLabel);
+</script>
+</body>
+</html>

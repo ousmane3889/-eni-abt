@@ -1,0 +1,90 @@
+﻿/* Bloc utilisateur (nom + menu) â€“ commun Accueil, Présentation, Formations */
+.header nav {
+    flex: 1;
+}
+.site-user-active .header nav ul {
+    justify-content: center;
+    gap: 0.75rem;
+}
+.header .site-auth-right {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.5rem 1rem;
+}
+.header .site-auth-right a {
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 500;
+}
+.header .site-user-wrap {
+    display: none;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    position: relative;
+    padding: 0.2rem 0.35rem;
+    border-radius: 10px;
+    background: var(--surface-2);
+    flex: 0 0 auto;
+    max-width: 170px;
+}
+.header .site-user-wrap:hover {
+    background: var(--surface-soft);
+}
+.header .site-user-avatar {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+    font-size: 0.8rem;
+}
+.header .site-user-name {
+    font-weight: 500;
+    color: var(--text);
+    font-size: 0.8rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 88px;
+    line-height: 1.2;
+}
+.header .site-user-dropdown {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 0.5rem;
+    min-width: 180px;
+    padding: 0.35rem 0;
+    display: none;
+    z-index: 1000;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+.header .site-user-dropdown.show {
+    display: block;
+}
+.header .site-user-dropdown button {
+    width: 100%;
+    padding: 0.55rem 0.85rem;
+    color: var(--text);
+    border: none;
+    background: none;
+    font-size: 0.9rem;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.header .site-user-dropdown button:hover {
+    background: var(--surface-3);
+}

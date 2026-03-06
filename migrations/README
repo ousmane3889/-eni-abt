@@ -1,0 +1,2 @@
+Generic single-database migrations for Flask-Migrate.
+Run: flask db init (if needed), flask db migrate -m "message", flask db upgrade

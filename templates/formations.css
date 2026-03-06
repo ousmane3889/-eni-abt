@@ -1,0 +1,116 @@
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Times New Roman', Times, serif;
+}
+.heading{
+    margin-top: 15px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+
+body{
+    
+    min-height: 100vh;
+    background: #d7d8d8;
+}
+section{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.formations{
+    width: 90%;
+    margin: auto;
+    margin-top: 40px;
+}
+
+.formations h1{
+    text-align: center;
+    margin-bottom: 40px;
+}
+.formation-container{
+    display: grid;
+    grid-template-columns: repeat(2, minmax(250px, 1fr));
+    justify-items: center;
+    
+}
+
+.card{
+    position:relative ;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color:#000;
+    max-width: 350px;
+    min-width: 250px;
+    margin: 10px;
+    overflow: hidden;
+    border-radius: 30px;
+    box-shadow: 10px 10px 15px #7f8080;
+}
+
+.card img {
+    position: relative;
+    vertical-align: top;
+    max-width: 100%;min-height: 350px;
+    filter: brightness(var(--card-image-brightness)) saturate(var(--card-image-saturate));
+    transition: 0.25s ease;
+}
+
+.card:hover img {
+    transform: scale(1.1);
+}
+.card figcaption{
+    position: absolute;
+    padding: 15px 20px 40px;
+    bottom: 0;
+    z-index: 1;
+    min-width: 350px;
+}
+
+.card h3{
+    display: inline-block;
+    margin-bottom: 5px;
+}
+
+.card p{
+    font-size: 0.8em;
+    line-height: 1.6em;
+}
+
+.info{
+    display:none;
+    margin-top:15px;
+    padding:20px;
+    background:#b2c4c9;
+    border-radius:8px;
+}
+.card button{
+   text-align: center;
+    display: inline-block;
+    font-size: 0.75em;
+    color: #fff;
+    background: #413b3b;
+    padding: 5px 10px;
+    border-radius: 6px;
+    bottom: 10px;
+    z-index: 1;
+}
+ .card button:hover  {
+    background: #242020;
+ }
+.card figcaption::before{
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    left: 0;
+    background: linear-gradient(90deg, #b2c4c9, #fff);
+    opacity: 0.4;
+    z-index: -1;
+}

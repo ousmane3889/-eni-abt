@@ -1,0 +1,41 @@
+{% extends "admin/base.html" %}
+{% block title %}Administration - ENI-ABT{% endblock %}
+{% block content %}
+<div class="admin-home">
+    <h1 style="margin-bottom: 2rem; font-size: 1.8rem;">Administration ENI-ABT</h1>
+    <p style="color: var(--muted); margin-bottom: 2.5rem;">Choisissez une section à gérer.</p>
+    <div class="admin-home-cards">
+        <a href="{{ url_for('admin.admin_kb') }}" class="admin-home-card">
+            <div class="card-icon">📚</div>
+            <h2>Base de connaissances</h2>
+            <p>Documents, sources, entraînement de l'assistant IA</p>
+        </a>
+        <a href="{{ url_for('admin.admin_users') }}" class="admin-home-card">
+            <div class="card-icon">👥</div>
+            <h2>Gestion des utilisateurs</h2>
+            <p>Comptes utilisateurs, rôles, historique des connexions</p>
+        </a>
+        <a href="{{ url_for('admin.admin_analytics') }}" class="admin-home-card">
+            <div class="card-icon">📊</div>
+            <h2>Analyse des performances</h2>
+            <p>Tableau de bord mensuel, tendances, satisfaction, temps de réponse</p>
+        </a>
+        <a href="{{ url_for('admin.admin_improvements') }}" class="admin-home-card">
+            <div class="card-icon">🔧</div>
+            <h2>Améliorations continues</h2>
+            <p>Retours négatifs, questions sans réponse, corrections, FAQ thématiques</p>
+        </a>
+    </div>
+</div>
+<style>
+.admin-home-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+.admin-home-card {
+    display: block; padding: 2rem; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+    text-decoration: none; color: var(--text); transition: transform 0.2s, border-color 0.2s;
+}
+.admin-home-card:hover { transform: translateY(-4px); border-color: var(--primary); }
+.admin-home-card .card-icon { font-size: 3rem; margin-bottom: 1rem; }
+.admin-home-card h2 { margin: 0 0 0.5rem; font-size: 1.25rem; }
+.admin-home-card p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+</style>
+{% endblock %}

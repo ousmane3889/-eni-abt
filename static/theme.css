@@ -1,0 +1,65 @@
+/* Thème global ENI-ABT – harmonisé avec l’admin (sombre par défaut) */
+:root,
+[data-theme="dark"] {
+    --bg: #0f1115;
+    --surface: #161a22;
+    --surface-2: #1b202b;
+    --surface-3: #121622;
+    --surface-soft: #1b202b;
+    --border: #2b3140;
+    --text: #e6e6e6;
+    --text-inverse: #1a1d24;
+    --muted: #aab2c4;
+    --primary: #2e5ee5;
+    --primary-strong: #4b6eeb;
+    --primary-soft: #223a75;
+    --success: #10b981;
+    --danger: #ef4444;
+    --warning: #f0a43a;
+    --hero-overlay: rgba(0, 0, 0, 0.4);
+    --card-image-brightness: 0.92;
+    --card-image-saturate: 1.02;
+    --neumorphism-out: 10px 10px 22px #0d1019, -10px -10px 22px #20263a;
+    --neumorphism-in: inset 6px 6px 12px #121726, inset -6px -6px 12px #1f2538;
+}
+
+[data-theme="light"] {
+    --bg: #e7ecf3;
+    --surface: #f0f3f8;
+    --surface-2: #e2e8f2;
+    --surface-3: #d4dce8;
+    --surface-soft: #eef2f8;
+    --border: #c5cedb;
+    --text: #2f3544;
+    --text-inverse: #fff;
+    --muted: #6b7280;
+    --primary: #2e5ee5;
+    --primary-strong: #234bc7;
+    --primary-soft: #d4dcf8;
+    --success: #10b981;
+    --danger: #ef4444;
+    --warning: #f0a43a;
+    --hero-overlay: rgba(255, 255, 255, 0.08);
+    --card-image-brightness: 1;
+    --card-image-saturate: 1.06;
+    --neumorphism-out: 10px 10px 22px #bcc5d3, -10px -10px 22px #ffffff;
+    --neumorphism-in: inset 6px 6px 12px #c5cedb, inset -6px -6px 12px #ffffff;
+}
+
+/* Application du thème sur le body */
+html { background: var(--bg); color: var(--text); }
+body { background: var(--bg); color: var(--text); }
+
+@media (prefers-contrast: more) {
+    :root,
+    [data-theme="dark"] {
+        --hero-overlay: rgba(0, 0, 0, 0.6);
+        --card-image-brightness: 0.85;
+        --card-image-saturate: 1.08;
+    }
+    [data-theme="light"] {
+        --hero-overlay: rgba(255, 255, 255, 0.18);
+        --card-image-brightness: 0.95;
+        --card-image-saturate: 1.12;
+    }
+}

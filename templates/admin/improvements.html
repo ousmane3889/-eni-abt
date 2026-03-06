@@ -1,0 +1,244 @@
+{% extends "admin/base.html" %}
+{% block title %}Améliorations continues - Admin ENI{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='admin_pages.css') }}">
+<style>
+.improve-table { width: 100%; border-collapse: collapse; }
+.improve-table th, .improve-table td { padding: 0.75rem; text-align: left; border-bottom: 1px solid var(--border); }
+.improve-table th { color: var(--muted); font-weight: 500; }
+.improve-table .query-cell { max-width: 400px; word-break: break-word; }
+.improve-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.improve-actions .button { padding: 0.4rem 0.8rem; font-size: 0.875rem; }
+.seasonal-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 0.5rem; padding: 1rem; margin-bottom: 0.75rem; }
+.seasonal-card h4 { margin: 0 0 0.35rem; font-size: 1rem; }
+.seasonal-card .period { color: var(--primary); font-size: 0.85rem; }
+.seasonal-card .keywords { color: var(--muted); font-size: 0.85rem; margin-top: 0.35rem; }
+.faq-themes-list { list-style: none; padding: 0; margin: 0; }
+.faq-themes-list li { padding: 0.5rem 0; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+.month-selector select { padding: 0.5rem 1rem; border-radius: 0.5rem; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); margin-right: 0.5rem; }
+</style>
+{% endblock %}
+{% block content %}
+<nav class="admin-subnav">
+    <a href="{{ url_for('admin.admin_home') }}" class="back-link">← Retour à l'accueil admin</a>
+    <div class="admin-subnav-links">
+        <a href="{{ url_for('admin.admin_kb') }}">Base de connaissances</a>
+        <span class="admin-subnav-sep">|</span>
+        <a href="{{ url_for('admin.admin_users') }}">Gestion des utilisateurs</a>
+        <span class="admin-subnav-sep">|</span>
+        <a href="{{ url_for('admin.admin_analytics') }}">Analyse des performances</a>
+        <span class="admin-subnav-sep">|</span>
+        <span class="current">Améliorations continues</span>
+    </div>
+</nav>
+
+<div class="admin-header">
+    <h1>Améliorations continues</h1>
+    <div>
+        <select id="improve-month" class="month-selector" title="Mois"></select>
+        <button class="button button-secondary" onclick="loadImprovements()">🔄 Rafraîchir</button>
+    </div>
+</div>
+
+<!-- Résumé -->
+<div class="admin-page-section">
+    <h2>📋 Vue d’ensemble</h2>
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="value" id="stat-negative">0</div>
+            <div class="label">Retours négatifs à traiter</div>
+        </div>
+        <div class="stat-card">
+            <div class="value" id="stat-unanswered">0</div>
+            <div class="label">Questions sans réponse</div>
+        </div>
+    </div>
+</div>
+
+<!-- Retours négatifs -->
+<div class="admin-page-section">
+    <h2>👎 Traitement des retours négatifs</h2>
+    <p style="color: var(--muted); margin-bottom: 1rem;">Corriger les erreurs, inexactitudes ou réponses insatisfaisantes. Marquez comme traité après correction ou ajout d’information.</p>
+    <div id="negative-wrap" class="users-table-wrap">
+        <table class="doc-table improve-table" id="negative-table">
+            <thead>
+                <tr>
+                    <th>Question</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="negative-tbody"></tbody>
+        </table>
+    </div>
+    <p id="negative-meta" class="users-meta"></p>
+</div>
+
+<!-- Questions sans réponse -->
+<div class="admin-page-section">
+    <h2>❓ Ajout des informations manquantes</h2>
+    <p style="color: var(--muted); margin-bottom: 1rem;">Questions pour lesquelles l’assistant n’a pas trouvé de réponse. Ajoutez du contenu dans la base de connaissances puis marquez comme traité.</p>
+    <div id="unanswered-wrap" class="users-table-wrap">
+        <table class="doc-table improve-table" id="unanswered-table">
+            <thead>
+                <tr>
+                    <th>Question</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="unanswered-tbody"></tbody>
+        </table>
+    </div>
+    <p id="unanswered-meta" class="users-meta"></p>
+</div>
+
+<!-- Enrichissement proactif -->
+<div class="admin-page-section">
+    <h2>📅 Enrichissement proactif</h2>
+    <p style="color: var(--muted); margin-bottom: 1rem;">Anticiper les questions saisonnières (inscriptions, examens) et préparer les réponses aux nouveautés. Créez des FAQ thématiques.</p>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem;">
+        <div>
+            <h3 style="font-size: 1rem; margin: 0 0 0.75rem; color: var(--muted);">Thèmes saisonniers à anticiper</h3>
+            <div id="seasonal-themes"></div>
+            <p style="font-size: 0.85rem; color: var(--muted); margin-top: 0.75rem;">Ajoutez du contenu dans la <a href="{{ url_for('admin.admin_kb') }}" style="color: var(--primary);">Base de connaissances</a> avec les mots-clés indiqués, puis relancez l’entraînement.</p>
+        </div>
+        <div>
+            <h3 style="font-size: 1rem; margin: 0 0 0.75rem; color: var(--muted);">FAQ thématiques</h3>
+            <p style="margin: 0 0 0.75rem;">Créez des documents FAQ par thème (inscriptions, examens, bourses, stages…) pour améliorer les réponses.</p>
+            <a href="{{ url_for('admin.admin_kb') }}?tab=text&category=faq" class="button button-primary">📚 Créer une FAQ dans la base</a>
+            <ul class="faq-themes-list" style="margin-top: 1rem;">
+                <li><span>Inscriptions / Admissions</span><span class="tag" style="background: var(--primary-soft); padding: 0.2rem 0.5rem; border-radius: 0.5rem; font-size: 0.85rem;">catégorie FAQ</span></li>
+                <li><span>Examens et partiels</span><span class="tag" style="background: var(--primary-soft); padding: 0.2rem 0.5rem; border-radius: 0.5rem; font-size: 0.85rem;">catégorie FAQ</span></li>
+                <li><span>Bourses et aides</span><span class="tag" style="background: var(--primary-soft); padding: 0.2rem 0.5rem; border-radius: 0.5rem; font-size: 0.85rem;">catégorie FAQ</span></li>
+                <li><span>Stages et alternance</span><span class="tag" style="background: var(--primary-soft); padding: 0.2rem 0.5rem; border-radius: 0.5rem; font-size: 0.85rem;">catégorie FAQ</span></li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+function adminFetch(url, opts) {
+    const o = { ...opts, headers: { ...(opts && opts.headers || {}) } };
+    if (typeof authFetch !== 'undefined') return authFetch(url, o);
+    return fetch(url, o);
+}
+function escapeHtml(s) {
+    if (!s) return '';
+    const div = document.createElement('div');
+    div.textContent = s;
+    return div.innerHTML;
+}
+function formatDate(iso) {
+    if (!iso) return '—';
+    try {
+        const d = new Date(iso);
+        return d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    } catch (e) { return iso; }
+}
+function fillMonthSelector() {
+    const sel = document.getElementById('improve-month');
+    if (!sel) return;
+    const now = new Date();
+    let html = '<option value="">Tous les mois</option>';
+    for (let i = 0; i < 12; i++) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        const v = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+        const label = d.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+        html += '<option value="' + v + '">' + label + '</option>';
+    }
+    sel.innerHTML = html;
+}
+function resolveQuery(query) {
+    if (!query || !confirm('Marquer cette question comme traitée ?')) return;
+    adminFetch('/admin/api/feedback/resolve', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: query })
+    }).then(function(r) { return r.json(); }).then(function(data) {
+        if (data.success) {
+            if (typeof showToast === 'function') showToast('Marqué comme traité', 'success');
+            loadImprovements();
+        } else {
+            if (typeof showToast === 'function') showToast('Impossible de marquer comme traité', 'error');
+        }
+    }).catch(function() {
+        if (typeof showToast === 'function') showToast('Erreur réseau', 'error');
+    });
+}
+function goToKbWithQuery(query) {
+    var url = '{{ url_for("admin.admin_kb") }}#tab-text';
+    if (query) url += '?prefill=' + encodeURIComponent(query.substring(0, 200));
+    window.location.href = url;
+}
+function attrEscape(s) {
+    if (!s) return '';
+    return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+}
+function loadImprovements() {
+    const month = document.getElementById('improve-month').value || '';
+    const monthParam = month ? '&month=' + encodeURIComponent(month) : '';
+    Promise.all([
+        adminFetch('/admin/api/improvements/overview').then(function(r) { return r.json(); }),
+        adminFetch('/admin/api/feedback/negative?limit=50' + monthParam).then(function(r) { return r.json(); }),
+        adminFetch('/admin/api/feedback/unanswered?limit=50' + monthParam).then(function(r) { return r.json(); }),
+        adminFetch('/admin/api/improvements/seasonal-themes').then(function(r) { return r.json(); })
+    ]).then(function(results) {
+        const overview = results[0];
+        const negative = Array.isArray(results[1]) ? results[1] : [];
+        const unanswered = Array.isArray(results[2]) ? results[2] : [];
+        const seasonal = Array.isArray(results[3]) ? results[3] : [];
+
+        document.getElementById('stat-negative').textContent = overview.negative_count != null ? overview.negative_count : negative.length;
+        document.getElementById('stat-unanswered').textContent = overview.unanswered_count != null ? overview.unanswered_count : unanswered.length;
+
+        const negTbody = document.getElementById('negative-tbody');
+        negTbody.innerHTML = negative.length ? negative.map(function(row) {
+            var q = attrEscape(row.query);
+            return '<tr><td class="query-cell">' + escapeHtml(row.query) + '</td><td>' + formatDate(row.date) + '</td><td><div class="improve-actions"><button type="button" class="button button-secondary" data-action="resolve" data-query="' + q + '">Marquer traité</button><button type="button" class="button button-primary" data-action="addtokb" data-query="' + q + '">Ajouter à la base</button></div></td></tr>';
+        }).join('') : '<tr><td colspan="3" style="color: var(--muted);">Aucun retour négatif à traiter.</td></tr>';
+        document.getElementById('negative-meta').textContent = negative.length ? (negative.length + ' retours négatifs') : '';
+
+        const unansTbody = document.getElementById('unanswered-tbody');
+        unansTbody.innerHTML = unanswered.length ? unanswered.map(function(row) {
+            var q = attrEscape(row.query);
+            return '<tr><td class="query-cell">' + escapeHtml(row.query) + '</td><td>' + formatDate(row.date) + '</td><td><div class="improve-actions"><button type="button" class="button button-secondary" data-action="resolve" data-query="' + q + '">Marquer traité</button><button type="button" class="button button-primary" data-action="addtokb" data-query="' + q + '">Ajouter à la base</button></div></td></tr>';
+        }).join('') : '<tr><td colspan="3" style="color: var(--muted);">Aucune question sans réponse.</td></tr>';
+        document.getElementById('unanswered-meta').textContent = unanswered.length ? (unanswered.length + ' questions sans réponse') : '';
+
+        const seasonalEl = document.getElementById('seasonal-themes');
+        seasonalEl.innerHTML = seasonal.length ? seasonal.map(function(t) {
+            return '<div class="seasonal-card"><h4>' + escapeHtml(t.label) + '</h4><span class="period">' + escapeHtml(t.period) + '</span><p class="keywords">Mots-clés : ' + escapeHtml(t.keywords || '') + '</p></div>';
+        }).join('') : '<p style="color: var(--muted);">Chargement…</p>';
+    }).catch(function(e) {
+        console.error(e);
+        if (typeof showToast === 'function') showToast('Erreur chargement améliorations', 'error');
+    });
+}
+document.addEventListener('DOMContentLoaded', function() {
+    fillMonthSelector();
+    loadImprovements();
+    var monthEl = document.getElementById('improve-month');
+    if (monthEl) monthEl.addEventListener('change', loadImprovements);
+    document.getElementById('negative-wrap').addEventListener('click', function(e) {
+        var btn = e.target.closest('button[data-action][data-query]');
+        if (!btn) return;
+        var q = btn.getAttribute('data-query');
+        if (btn.getAttribute('data-action') === 'resolve') resolveQuery(q);
+        else goToKbWithQuery(q);
+    });
+    document.getElementById('unanswered-wrap').addEventListener('click', function(e) {
+        var btn = e.target.closest('button[data-action][data-query]');
+        if (!btn) return;
+        var q = btn.getAttribute('data-query');
+        if (btn.getAttribute('data-action') === 'resolve') resolveQuery(q);
+        else goToKbWithQuery(q);
+    });
+});
+</script>
+{% endblock %}

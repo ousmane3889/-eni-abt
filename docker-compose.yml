@@ -1,0 +1,156 @@
+# docker-compose.yml
+# Stack principale: app + caddy + mysql + redis
+# Services optionnels:
+# - mobile-dev (profile mobile)
+# - rag-worker (profile worker)
+# - dozzle, grafana (profile observability)
+services:
+  app:
+    build: .
+    image: ${APP_IMAGE:-ghcr.io/ousmane3889/assistant-eni-abt:latest}
+    ports:
+      - "5000:5000"
+    env_file: .env
+    environment:
+      MYSQL_HOST: db
+      MYSQL_PORT: 3306
+      PORT: 5000
+      FLASK_SSL: 0
+      TRUST_PROXY: 1
+      PREFERRED_URL_SCHEME: ${PREFERRED_URL_SCHEME:-https}
+      REDIS_URL: redis://redis:6379/0
+      OPENROUTER_HTTP_REFERER: ${OPENROUTER_HTTP_REFERER:-http://${APP_DOMAIN:-localhost}}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-1}
+      # Firebase Auth (connexion / inscription avec Email et Google)
+      FIREBASE_API_KEY: ${FIREBASE_API_KEY:-}
+      FIREBASE_AUTH_DOMAIN: ${FIREBASE_AUTH_DOMAIN:-}
+      FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:-}
+      FIREBASE_SERVICE_ACCOUNT_PATH: ${FIREBASE_SERVICE_ACCOUNT_PATH:-serviceAccountKey.json}
+    volumes:
+      # Monter le code local pour avoir login/register Firebase (Email + Google) et /auth/verify-token
+      - ./templates:/app/templates
+      - ./static:/app/static
+      - ./auth:/app/auth
+      - ./app.py:/app/app.py
+      - ./config.py:/app/config.py
+      # Clé de compte de service Firebase (à la racine du projet)
+      - ./serviceAccountKey.json:/app/serviceAccountKey.json
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2.8-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:-localhost}
+      LETSENCRYPT_EMAIL: ${LETSENCRYPT_EMAIL:-}
+    depends_on:
+      app:
+        condition: service_started
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    restart: unless-stopped
+
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpass}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-eni_auth}
+      MYSQL_USER: ${MYSQL_USER:-app}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-apppass}
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+
+  rag-worker:
+    image: ${APP_IMAGE:-ghcr.io/ousmane3889/assistant-eni-abt:latest}
+    pull_policy: always
+    profiles: ["worker"]
+    env_file: .env
+    environment:
+      MYSQL_HOST: db
+      MYSQL_PORT: 3306
+      REDIS_URL: redis://redis:6379/0
+    command: ["python", "train.py"]
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    restart: "no"
+
+  mobile-dev:
+    image: node:20-bookworm
+    profiles: ["mobile"]
+    working_dir: /workspace/mobile
+    environment:
+      CI: "0"
+      EXPO_PUBLIC_API_URL: ${EXPO_PUBLIC_API_URL:-http://192.168.1.8}
+      REACT_NATIVE_PACKAGER_HOSTNAME: ${REACT_NATIVE_PACKAGER_HOSTNAME:-192.168.1.8}
+    command: >
+      sh -lc "rm -rf node_modules/.typescript-* node_modules/.package-* 2>/dev/null; npm install && npx expo start --host lan --port 8081"
+    volumes:
+      - ./:/workspace
+      - mobile_node_modules:/workspace/mobile/node_modules
+    ports:
+      - "8081:8081"
+      - "19000:19000"
+      - "19001:19001"
+      - "19002:19002"
+    depends_on:
+      app:
+        condition: service_started
+    restart: unless-stopped
+
+  dozzle:
+    image: amir20/dozzle:latest
+    profiles: ["observability"]
+    ports:
+      - "9999:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.2.2
+    profiles: ["observability"]
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+    restart: unless-stopped
+
+volumes:
+  mysql_data:
+  redis_data:
+  caddy_data:
+  caddy_config:
+  mobile_node_modules:
+  grafana_data:

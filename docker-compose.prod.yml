@@ -1,0 +1,16 @@
+# Override pour la production (migration / hébergement serveur).
+# Usage : docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+#
+# En prod, le code est dans l'image (pas de montage templates/auth/...).
+# Seul serviceAccountKey.json est monté depuis l'hôte (ne pas le mettre dans l'image).
+services:
+  app:
+    volumes:
+      - ./serviceAccountKey.json:/app/serviceAccountKey.json:ro
+    # Suppression des montages de code (templates, auth, app.py, etc.) : l'image contient tout.
+
+  caddy:
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config

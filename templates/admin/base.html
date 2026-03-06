@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin ENI{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body { margin: 0; font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); }
+        .navbar, .nav-container { background: var(--surface-3) !important; border-bottom: 1px solid var(--border); }
+        .nav-container { max-width: 1200px; margin: 0 auto; padding: 0.85rem 1.25rem; display: flex; justify-content: space-between; align-items: center; }
+        .nav-links { list-style: none; display: flex; gap: 0.6rem; margin: 0; padding: 0; }
+        .nav-links a { color: var(--text) !important; text-decoration: none; padding: 0.5rem 0.9rem; border-radius: 10px; font-weight: 600; transition: background 0.2s, color 0.2s; }
+        .nav-links a:hover { background: var(--surface-2); color: #fff !important; }
+        .user-menu { display: flex; align-items: center; gap: 12px; cursor: pointer; position: relative; padding: 0.35rem 0.5rem; border-radius: 10px; }
+        .user-menu:hover { background: var(--surface-2); }
+        .user-avatar { width: 40px; height: 40px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 1.1rem; }
+        .user-name { font-weight: 500; color: var(--text); }
+        .dropdown-menu { position: absolute; top: 100%; right: 0; margin-top: 0.5rem; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); min-width: 200px; padding: 0.5rem 0; display: none; z-index: 1000; }
+        .dropdown-menu.show { display: block; }
+        .dropdown-item { padding: 0.75rem 1rem; color: var(--text); border: none; background: none; width: 100%; font-size: 1rem; text-align: left; cursor: pointer; }
+        .dropdown-item:hover { background: var(--surface-3); }
+        .admin-container { max-width: 1200px; margin: 2rem auto; padding: 2rem; }
+        .button { padding: 0.75rem 1.5rem; border-radius: 0.5rem; font-weight: 500; cursor: pointer; border: none; }
+        .button-primary { background: var(--primary); color: white; }
+        .button-secondary { background: var(--surface-2); color: var(--text); }
+        #toast { position: fixed; bottom: 1.5rem; right: 1.5rem; padding: 0.75rem 1.25rem; border-radius: 8px; z-index: 9999; display: none; }
+        #toast.show { display: block; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+    {% block extra_css %}{% endblock %}
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <ul class="nav-links">
+                <li><a href="/">Accueil</a></li>
+                <li><a href="/chat">Chat</a></li>
+                <li><a href="{{ url_for('admin.admin_home') }}">Admin</a></li>
+            </ul>
+            <div class="user-menu" onclick="toggleAdminUserDropdown(event)" id="adminUserMenuWrap">
+                <div class="user-avatar" id="adminUserAvatar">?</div>
+                <span class="user-name" id="adminUserName">Chargement...</span>
+                <div class="dropdown-menu" id="adminUserDropdown">
+                    <button type="button" class="dropdown-item" id="adminThemeToggle" onclick="toggleAdminTheme(event)">🌙 Thème clair</button>
+                    <button type="button" class="dropdown-item" onclick="doAdminLogout()">🚪 Déconnexion</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <div class="admin-container">
+        {% block content %}{% endblock %}
+    </div>
+    <div id="toast" class="toast"></div>
+    <script src="{{ url_for('static', filename='theme.js') }}"></script>
+    <script src="{{ url_for('static', filename='auth.js') }}"></script>
+    <script>
+    function toggleAdminUserDropdown(e) { e.stopPropagation(); var m = document.getElementById('adminUserDropdown'); m.classList.toggle('show'); if (m.classList.contains('show')) setTimeout(function(){ document.addEventListener('click', function close(){ m.classList.remove('show'); document.removeEventListener('click', close); }); }, 0); }
+    function updateAdminThemeLabel() {
+        var btn = document.getElementById('adminThemeToggle');
+        if (!btn) return;
+        var isDark = (window.eniTheme && window.eniTheme.get()) === 'dark';
+        btn.textContent = isDark ? '\u2600\uFE0F Thème clair' : '\u{1F319} Thème sombre';
+    }
+    function toggleAdminTheme(e) { e.stopPropagation(); if (window.eniTheme && window.eniTheme.toggle()) {} updateAdminThemeLabel(); }
+    function doAdminLogout() { if (typeof logout === 'function') logout(); else { if (typeof clearAuth === 'function') clearAuth(); window.location.href = '/login'; } }
+    async function loadAdminUserProfile() {
+        var a = document.getElementById('adminUserAvatar'), n = document.getElementById('adminUserName');
+        if (!a || !n) return;
+        try {
+            var r = await (typeof authFetch !== 'undefined' ? authFetch : fetch)('/auth/profile');
+            if (!r.ok) throw new Error();
+            var d = await r.json(), u = d.user || {};
+            var fn = (u.first_name || '').trim(), ln = (u.last_name || '').trim(), un = (u.username || '').trim();
+            var display = (fn && ln) ? fn + ' ' + ln : (fn || un || 'Admin');
+            a.textContent = (fn && ln) ? (fn[0]+ln[0]).toUpperCase() : (un ? un.substring(0,2).toUpperCase() : 'A');
+            n.textContent = display;
+        } catch (e) { a.textContent = 'A'; n.textContent = 'Admin'; }
+    }
+    document.addEventListener('DOMContentLoaded', function() { loadAdminUserProfile(); updateAdminThemeLabel(); });
+    window.addEventListener('enithemechange', updateAdminThemeLabel);
+    </script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

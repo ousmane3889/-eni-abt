@@ -1,0 +1,166 @@
+{% extends "admin/base.html" %}
+{% block title %}Analyse des performances - Admin ENI{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='admin_pages.css') }}">
+<style>
+.trend-list { list-style: none; padding: 0; margin: 0; }
+.trend-list li { padding: 0.75rem; background: var(--surface-2); border-radius: 0.5rem; margin-bottom: 0.5rem; border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+.trend-list .tag { background: var(--primary-soft); padding: 0.25rem 0.5rem; border-radius: 0.5rem; font-size: 0.85rem; }
+.month-selector { margin-bottom: 1rem; }
+.month-selector select { padding: 0.5rem 1rem; border-radius: 0.5rem; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); }
+</style>
+{% endblock %}
+{% block content %}
+<nav class="admin-subnav">
+    <a href="{{ url_for('admin.admin_home') }}" class="back-link">← Retour à l'accueil admin</a>
+    <div class="admin-subnav-links">
+        <a href="{{ url_for('admin.admin_kb') }}">Base de connaissances</a>
+        <span class="admin-subnav-sep">|</span>
+        <a href="{{ url_for('admin.admin_users') }}">Gestion des utilisateurs</a>
+        <span class="admin-subnav-sep">|</span>
+        <span class="current">Analyse des performances</span>
+        <span class="admin-subnav-sep">|</span>
+        <a href="{{ url_for('admin.admin_improvements') }}">Améliorations continues</a>
+    </div>
+</nav>
+
+<div class="admin-header">
+    <h1>Analyse des performances</h1>
+    <div>
+        <select id="analytics-month" class="month-selector" title="Mois"></select>
+        <button class="button button-secondary" onclick="loadAnalytics()">🔄 Rafraîchir</button>
+    </div>
+</div>
+
+<!-- Tableau de bord mensuel -->
+<div class="admin-page-section">
+    <h2>📊 Tableau de bord mensuel</h2>
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="value" id="stat-questions">0</div>
+            <div class="label">Questions traitées</div>
+        </div>
+        <div class="stat-card">
+            <div class="value" id="stat-satisfaction">—</div>
+            <div class="label">Taux de satisfaction</div>
+        </div>
+        <div class="stat-card">
+            <div class="value" id="stat-unanswered">0</div>
+            <div class="label">Questions sans réponse</div>
+        </div>
+        <div class="stat-card">
+            <div class="value" id="stat-avg-time">—</div>
+            <div class="label">Temps de réponse moyen</div>
+        </div>
+    </div>
+</div>
+
+<!-- Identification des tendances -->
+<div class="admin-page-section">
+    <h2>📈 Identification des tendances</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+        <div>
+            <h3 style="font-size: 1rem; margin: 0 0 0.75rem; color: var(--muted);">Sujets populaires du moment</h3>
+            <ul class="trend-list" id="trend-topics"></ul>
+        </div>
+        <div>
+            <h3 style="font-size: 1rem; margin: 0 0 0.75rem; color: var(--muted);">Nouveaux types de questions</h3>
+            <ul class="trend-list" id="trend-new-types"></ul>
+        </div>
+        <div>
+            <h3 style="font-size: 1rem; margin: 0 0 0.75rem; color: var(--muted);">Périodes de forte affluence</h3>
+            <ul class="trend-list" id="trend-peak-hours"></ul>
+        </div>
+    </div>
+</div>
+
+<p id="analytics-meta" class="users-meta"></p>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+function adminFetch(url, opts) {
+    const o = { ...opts, headers: { ...(opts && opts.headers || {}) } };
+    if (typeof authFetch !== 'undefined') return authFetch(url, o);
+    return fetch(url, o);
+}
+function loadAnalytics() {
+    const month = document.getElementById('analytics-month').value;
+    adminFetch('/admin/api/analytics?month=' + encodeURIComponent(month || ''))
+        .then(r => r.json())
+        .then(data => {
+            const g = id => document.getElementById(id);
+            g('stat-questions').textContent = (data.monthly && data.monthly.questions_total) ? data.monthly.questions_total : 0;
+            g('stat-satisfaction').textContent = (data.monthly && data.monthly.satisfaction_rate != null) ? (Math.round(data.monthly.satisfaction_rate * 100) + '%') : '—';
+            g('stat-unanswered').textContent = (data.monthly && data.monthly.unanswered) ? data.monthly.unanswered : 0;
+            g('stat-avg-time').textContent = (data.monthly && data.monthly.avg_response_time_sec != null) ? (data.monthly.avg_response_time_sec.toFixed(1) + ' s') : '—';
+
+            const topics = data.trends && data.trends.popular_topics ? data.trends.popular_topics : [];
+            const topicsEl = g('trend-topics');
+            topicsEl.innerHTML = topics.length ? topics.slice(0, 8).map(t => '<li><span>' + escapeHtml(t.label || t.topic) + '</span><span class="tag">' + (t.count || 0) + '</span></li>').join('') : '<li style="color: var(--muted);">Aucune donnée</li>';
+
+            const newTypes = data.trends && data.trends.new_question_types ? data.trends.new_question_types : [];
+            const newEl = g('trend-new-types');
+            newEl.innerHTML = newTypes.length ? newTypes.slice(0, 6).map(t => '<li><span>' + escapeHtml(t.label || t.type) + '</span></li>').join('') : '<li style="color: var(--muted);">Aucune donnée</li>';
+
+            const peaks = data.trends && data.trends.peak_periods ? data.trends.peak_periods : [];
+            const peakEl = g('trend-peak-hours');
+            peakEl.innerHTML = peaks.length ? peaks.slice(0, 6).map(p => '<li><span>' + escapeHtml(p.period || p.label) + '</span><span class="tag">' + (p.count || 0) + '</span></li>').join('') : '<li style="color: var(--muted);">Aucune donnée</li>';
+
+            if (data.month_label) {
+                const meta = g('analytics-meta');
+                if (meta) meta.textContent = 'Période : ' + data.month_label;
+            }
+        })
+        .catch(e => {
+            if (typeof showToast === 'function') showToast('Erreur chargement analytics', 'error');
+            console.error(e);
+        });
+}
+function escapeHtml(s) {
+    const div = document.createElement('div');
+    div.textContent = s;
+    return div.innerHTML;
+}
+function fillMonthSelector() {
+    const sel = document.getElementById('analytics-month');
+    if (!sel) return;
+    const now = new Date();
+    let html = '<option value="">Mois en cours</option>';
+    for (let i = 0; i < 12; i++) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        const v = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+        const label = d.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+        html += '<option value="' + v + '">' + label + '</option>';
+    }
+    sel.innerHTML = html;
+}
+var analyticsPollInterval = null;
+function startAnalyticsPolling() {
+    if (analyticsPollInterval) return;
+    analyticsPollInterval = setInterval(function() {
+        if (document.visibilityState === 'visible') loadAnalytics();
+    }, 30000);
+}
+function stopAnalyticsPolling() {
+    if (analyticsPollInterval) {
+        clearInterval(analyticsPollInterval);
+        analyticsPollInterval = null;
+    }
+}
+document.addEventListener('DOMContentLoaded', function() {
+    fillMonthSelector();
+    loadAnalytics();
+    var monthEl = document.getElementById('analytics-month');
+    if (monthEl) monthEl.addEventListener('change', loadAnalytics);
+    startAnalyticsPolling();
+});
+document.addEventListener('visibilitychange', function() {
+    if (document.visibilityState === 'visible') {
+        loadAnalytics();
+        startAnalyticsPolling();
+    } else {
+        stopAnalyticsPolling();
+    }
+});
+</script>
+{% endblock %}

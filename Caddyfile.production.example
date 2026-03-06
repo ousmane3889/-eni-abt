@@ -1,0 +1,12 @@
+# Exemple pour production avec domaine et HTTPS (Let's Encrypt).
+# Copier vers Caddyfile. Dans .env : APP_DOMAIN=app.mondomaine.com, LETSENCRYPT_EMAIL=votre@email.com
+# Caddy utilise {$APP_DOMAIN} pour le nom d'hôte et obtient automatiquement un certificat SSL.
+
+{
+	email {$LETSENCRYPT_EMAIL}
+}
+
+{$APP_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy app:5000
+}

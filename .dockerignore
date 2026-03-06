@@ -1,0 +1,33 @@
+# Git et environnement
+.git
+.gitignore
+.github
+
+# Python
+__pycache__
+*.py[cod]
+*$py.class
+*.so
+.venv
+venv
+env
+.pytest_cache
+.mypy_cache
+.coverage
+htmlcov
+
+# Secrets et configuration locale
+.env
+.env.local
+.env.*.local
+*.pem
+
+# Documentation (optionnel : retirer si nécessaire dans l'image)
+# Documentation/
+# *.md
+# OCR_INSTALL.md
+
+# Fichiers de développement
+flask/
+*.log
+.DS_Store

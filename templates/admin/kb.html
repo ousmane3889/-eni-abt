@@ -1,0 +1,243 @@
+{% extends "admin/base.html" %}
+{% block title %}Base de connaissances - Admin ENI{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='admin_pages.css') }}">
+{% endblock %}
+{% block content %}
+<nav class="admin-subnav">
+    <a href="{{ url_for('admin.admin_home') }}" class="back-link">← Retour à l'accueil admin</a>
+    <div class="admin-subnav-links">
+        <span class="current">Base de connaissances</span>
+        <span class="admin-subnav-sep">|</span>
+        <a href="{{ url_for('admin.admin_users') }}">Gestion des utilisateurs</a>
+        <span class="admin-subnav-sep">|</span>
+        <a href="{{ url_for('admin.admin_analytics') }}">Analyse des performances</a>
+        <span class="admin-subnav-sep">|</span>
+        <a href="{{ url_for('admin.admin_improvements') }}">Améliorations continues</a>
+    </div>
+</nav>
+
+<div id="section-kb" class="admin-section active">
+    <div class="admin-header">
+        <h1>Administration de la base de connaissances</h1>
+        <div>
+            <button class="button button-secondary" onclick="refreshAll()">🔄 Rafraîchir</button>
+        </div>
+    </div>
+    <div class="admin-page-section">
+    <div class="stats-grid stats-kb">
+        <div class="stat-card"><div class="value" id="stat-documents">0</div><div class="label">Documents</div></div>
+        <div class="stat-card"><div class="value" id="stat-chunks">0</div><div class="label">Segments</div></div>
+        <div class="stat-card"><div class="value" id="last-update">-</div><div class="label">Dernière mise à jour</div></div>
+        <div class="stat-card"><div class="value" id="stat-backend">-</div><div class="label">Backend index</div></div>
+    </div>
+    <div class="admin-tabs">
+        <button class="tab-button active" onclick="showTab('text', this)">✏️ Ajouter texte</button>
+        <button class="tab-button" onclick="showTab('files', this)">📁 Upload fichiers</button>
+        <button class="tab-button" onclick="showTab('manage', this)">📋 Gérer documents</button>
+        <button class="tab-button" onclick="showTab('train', this)">⚙️ Entraînement</button>
+        <button class="tab-button" onclick="showTab('sources', this)">📚 Sources</button>
+    </div>
+
+    <!-- Panel: Ajouter texte -->
+    <div id="tab-text" class="tab-panel active">
+        <div class="form-group">
+            <label for="doc-title">Titre du document</label>
+            <input type="text" id="doc-title" placeholder="Ex: Guide d'inscription 2025">
+        </div>
+        <div class="form-group">
+            <label for="doc-category">Catégorie</label>
+            <select id="doc-category">
+                <option value="formation">📚 Formations et programmes</option>
+                <option value="admission">📝 Admissions et inscriptions</option>
+                <option value="calendrier">📅 Calendriers et délais</option>
+                <option value="finance">💰 Frais et bourses</option>
+                <option value="vie_etudiante">🏠 Vie étudiante</option>
+                <option value="corps_professoral">👨‍🏫 Corps professoral</option>
+                <option value="contacts">📞 Contacts administratifs</option>
+                <option value="administration">Administration</option>
+                <option value="scolarite">Scolarité</option>
+                <option value="faq">FAQ</option>
+                <option value="autre">Autre</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="doc-source">Source (URL, département, etc.)</label>
+            <input type="text" id="doc-source" placeholder="Ex: https://eni.edu/guide-inscription">
+        </div>
+        <div class="form-group">
+            <label for="doc-author">Auteur / service responsable</label>
+            <input type="text" id="doc-author" placeholder="Ex: Direction de la scolarité">
+        </div>
+        <div class="form-group">
+            <label for="doc-keywords">Mots-clés (séparés par des virgules)</label>
+            <input type="text" id="doc-keywords" placeholder="Ex: inscription, bourse, calendrier">
+        </div>
+        <div class="form-group">
+            <label for="doc-content">Contenu</label>
+            <textarea id="doc-content" placeholder="Collez ou écrivez le contenu ici..."></textarea>
+        </div>
+        <div style="display: flex; gap: 1rem;">
+            <button class="button button-primary" onclick="addTextDocument()">💾 Ajouter à la base</button>
+            <button class="button button-secondary" onclick="clearTextForm()">🧹 Effacer</button>
+        </div>
+    </div>
+
+    <!-- Panel: Upload fichiers -->
+    <div id="tab-files" class="tab-panel">
+        <div class="form-group">
+            <label for="file-category">Catégorie par défaut</label>
+            <select id="file-category">
+                <option value="formation">📚 Formations et programmes</option>
+                <option value="admission">📝 Admissions et inscriptions</option>
+                <option value="calendrier">📅 Calendriers et délais</option>
+                <option value="finance">💰 Frais et bourses</option>
+                <option value="vie_etudiante">🏠 Vie étudiante</option>
+                <option value="corps_professoral">👨‍🏫 Corps professoral</option>
+                <option value="contacts">📞 Contacts administratifs</option>
+                <option value="administration">Administration</option>
+                <option value="scolarite">Scolarité</option>
+                <option value="faq">FAQ</option>
+                <option value="autre">Autre</option>
+            </select>
+        </div>
+        <div class="file-upload-area" id="drop-area" onclick="document.getElementById('file-input').click()">
+            <input type="file" id="file-input" multiple style="display: none;" accept=".txt,.pdf,.docx,.doc,.md,.csv,.json,.html,.htm,.xlsx,.png,.jpg,.jpeg">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">📄</div>
+            <p>Cliquez ou glissez-déposez vos fichiers ici</p>
+            <p style="color: var(--muted); font-size: 0.875rem;">TXT, PDF, DOCX, MD, CSV, JSON, HTML, XLSX, PNG, JPG</p>
+        </div>
+        <div id="file-list" class="file-list"></div>
+        <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+            <button class="button button-primary" onclick="uploadFiles()">⬆️ Uploader les fichiers</button>
+            <button class="button button-secondary" onclick="clearFileList()">🧹 Vider la liste</button>
+        </div>
+    </div>
+
+    <!-- Panel: Gérer documents -->
+    <div id="tab-manage" class="tab-panel">
+        <div style="display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap;">
+            <input type="text" id="search-docs" placeholder="🔍 Rechercher..." style="flex: 1; min-width: 150px; padding: 0.75rem; border: 1px solid var(--border); border-radius: 0.5rem; background: var(--surface-2); color: var(--text);">
+                <select id="filter-category" style="padding: 0.75rem; border: 1px solid var(--border); border-radius: 0.5rem; background: var(--surface-2); color: var(--text);">
+                <option value="">Toutes catégories</option>
+                <option value="formation">Formations</option>
+                <option value="admission">Admissions</option>
+                <option value="calendrier">Calendriers</option>
+                <option value="finance">Frais / Bourses</option>
+                <option value="vie_etudiante">Vie étudiante</option>
+                <option value="corps_professoral">Corps professoral</option>
+                <option value="contacts">Contacts</option>
+                <option value="administration">Administration</option>
+                <option value="scolarite">Scolarité</option>
+                <option value="faq">FAQ</option>
+            </select>
+            <button class="button button-secondary" onclick="loadDocuments()">🔄 Rafraîchir</button>
+        </div>
+        <div id="documents-list"></div>
+    </div>
+
+    <!-- Panel: Sources -->
+    <div id="tab-sources" class="tab-panel">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+            <p style="color: var(--muted); margin: 0;">Toutes les sources de la base de connaissances avec leurs métadonnées.</p>
+            <button class="button button-secondary" onclick="loadSources()">🔄 Rafraîchir</button>
+        </div>
+        <div style="overflow-x: auto;">
+            <table class="doc-table sources-table" id="sources-table">
+                <thead>
+                    <tr>
+                        <th>Titre</th>
+                        <th>Source</th>
+                        <th>Date pub.</th>
+                        <th>Date maj.</th>
+                        <th>Auteur / service</th>
+                        <th>Format</th>
+                        <th>Catégorie</th>
+                        <th>Mots-clés</th>
+                    </tr>
+                </thead>
+                <tbody id="sources-tbody"></tbody>
+            </table>
+        </div>
+        <p id="sources-meta" class="users-meta" style="margin-top: 1rem;"></p>
+    </div>
+
+    <!-- Panel: Entraînement -->
+    <div id="tab-train" class="tab-panel">
+        <div id="selected-docs-train" class="selected-docs-train" style="display: none; margin-bottom: 1.5rem; text-align: left;"></div>
+        <div id="train-selected-btn-wrap" style="display: none; margin-bottom: 1rem;">
+            <button id="train-selected-btn" class="button button-success" onclick="startTrainingOnSelection()">🚀 Lancer sur les documents sélectionnés</button>
+        </div>
+        <div style="background: var(--surface-2); border-radius: 0.5rem; padding: 2rem; text-align: center; border: 1px solid var(--border);">
+            <div style="font-size: 4rem; margin-bottom: 1rem;">🤖</div>
+            <h2>Entraînement de la base de connaissances</h2>
+            <p style="color: var(--muted); margin-bottom: 2rem;">Cette action va traiter les documents et créer/mettre à jour l'index FAISS</p>
+            <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                <button class="button button-success" onclick="startTraining()">🚀 Lancer l'entraînement (tous)</button>
+                <button class="button button-secondary" onclick="previewTraining()">👁️ Aperçu des changements</button>
+                <button id="stop-training-btn" class="button button-danger" onclick="stopTraining()" disabled>⏹️ Stop</button>
+            </div>
+            <div id="training-progress" class="training-progress">
+                <h3>Progression de l'entraînement</h3>
+                <div class="progress-bar">
+                    <div id="progress-fill" class="progress-bar-fill"></div>
+                </div>
+                <p id="progress-status">Initialisation...</p>
+                <div id="training-docs-grid" class="training-docs-grid documents-list"></div>
+                <p id="runtime-debug" style="margin-top:6px; color: var(--muted); font-size:0.85rem;"></p>
+            </div>
+        </div>
+    </div>
+    </div>
+</div>
+
+<!-- Modal édition document -->
+<div id="doc-edit-modal" class="user-modal" onclick="if(event.target===this) closeDocEditModal()">
+    <div class="user-modal-content">
+        <h3>Modifier le document</h3>
+        <div class="form-group">
+            <label for="doc-edit-title">Titre *</label>
+            <input type="text" id="doc-edit-title" placeholder="Titre du document">
+        </div>
+        <div class="form-group">
+            <label for="doc-edit-category">Catégorie</label>
+            <select id="doc-edit-category">
+                <option value="formation">📚 Formations et programmes</option>
+                <option value="admission">📝 Admissions et inscriptions</option>
+                <option value="calendrier">📅 Calendriers et délais</option>
+                <option value="finance">💰 Frais et bourses</option>
+                <option value="vie_etudiante">🏠 Vie étudiante</option>
+                <option value="corps_professoral">👨‍🏫 Corps professoral</option>
+                <option value="contacts">📞 Contacts administratifs</option>
+                <option value="administration">Administration</option>
+                <option value="scolarite">Scolarité</option>
+                <option value="faq">FAQ</option>
+                <option value="autre">Autre</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="doc-edit-source">Source (URL, département, etc.)</label>
+            <input type="text" id="doc-edit-source" placeholder="Source">
+        </div>
+        <div class="form-group">
+            <label for="doc-edit-author">Auteur / service responsable</label>
+            <input type="text" id="doc-edit-author" placeholder="Auteur">
+        </div>
+        <div class="form-group">
+            <label for="doc-edit-keywords">Mots-clés (séparés par des virgules)</label>
+            <input type="text" id="doc-edit-keywords" placeholder="Ex: inscription, bourse">
+        </div>
+        <div class="form-group" id="doc-edit-content-wrap">
+            <label for="doc-edit-content">Contenu</label>
+            <textarea id="doc-edit-content" placeholder="Contenu du document" rows="8"></textarea>
+        </div>
+        <div class="user-modal-actions">
+            <button class="button button-primary" onclick="saveDocEdit()">💾 Enregistrer</button>
+            <button class="button button-secondary" onclick="closeDocEditModal()">Annuler</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='admin.js') }}"></script>
+{% endblock %}
